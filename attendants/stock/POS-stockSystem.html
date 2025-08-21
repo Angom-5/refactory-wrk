@@ -1,0 +1,94 @@
+ <!DOCTYPE html>
+<html>
+<head>
+  <title>POS with Stock</title>
+</head>
+<body>
+  <h1>Simple POS with Inventory</h1>
+  <button onclick="scanItem()">Scan Item</button>
+  <button onclick="viewCart()">View Cart</button>
+  <button onclick="checkout()">Checkout</button>
+  <button onclick="viewStock()">View Stock</button>
+
+  <script>
+    // Store inventory (barcode: { name, price, stock })
+    const products = {
+      "1111": { name: "Milk", price: 1.80, stock: 10 },
+      "2222": { name: "Bread", price: 2.50, stock: 8 },
+      "3333": { name: "Eggs", price: 3.00, stock: 6 },
+      "4444": { name: "Apple", price: 0.80, stock: 15 },
+      "5555": { name: "Sugar", price: 2.20, stock: 5 }
+    };
+
+    const cart = [];
+
+    function scanItem() {
+      const code = prompt("Enter barcode to scan:");
+      if (products[code]) {
+        const product = products[code];
+        if (product.stock > 0) {
+          cart.push(product);
+          product.stock -= 1;
+          alert(`${product.name} added to cart. Remaining stock: ${product.stock}`);
+        } else {
+          alert(`${product.name} is out of stock.`);
+        }
+      } else {
+        alert("Product not found.");
+      }
+    }
+
+    function viewCart() {
+      if (cart.length === 0) {
+        alert("Cart is empty.");
+        return;
+      }
+
+      let message = "Cart:\n";
+      let total = 0;
+      cart.forEach((item, index) => {
+        message += `${index + 1}. ${item.name} - $${item.price.toFixed(2)}\n`;
+        total += item.price;
+      });
+
+      message += `\nTotal: $${total.toFixed(2)}`;
+      alert(message);
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Cart is empty.");
+        return;
+      }
+
+      let total = cart.reduce((sum, item) => sum + item.price, 0);
+      let paid = parseFloat(prompt(`Total is $${total.toFixed(2)}. Enter amount paid:`));
+
+      if (isNaN(paid) || paid < total) {
+        alert("Insufficient payment.");
+        return;
+      }
+
+      let change = paid - total;
+
+      let receipt = "--- Receipt ---\n";
+      cart.forEach((item) => {
+        receipt += `${item.name} - $${item.price.toFixed(2)}\n`;
+      });
+      receipt += `Total: $${total.toFixed(2)}\nPaid: $${paid.toFixed(2)}\nChange: $${change.toFixed(2)}\n\nThank you!`;
+
+      alert(receipt);
+      cart.length = 0;
+    }
+
+    function viewStock() {
+      let message = "Current Stock:\n";
+      for (let code in products) {
+        const p = products[code];
+        message += `${p.name}: ${p.stock} in stock\n`;
+      }
+      alert(message);
+    }
+  </script>
+</body>
+</html>

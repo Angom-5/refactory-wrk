@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>POS System with Barcode & Search</title>
+    <style>
+      body {
+        font-family: Arial;
+        margin: 20px;
+      }
+      input,
+      button {
+        padding: 8px;
+        margin-right: 8px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        padding: 10px;
+        border: 1px solid #ccc;
+        text-align: center;
+      }
+      #receipt {
+        margin-top: 30px;
+        padding: 15px;
+        background: #f1f1f1;
+        font-family: monospace;
+        white-space: pre-line;
+        border: 1px dashed #000;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Supermarket POS</h2>
+
+    <!-- Barcode Input -->
+    <label for="barcode">Scan or Enter Barcode:</label>
+    <input type="text" id="barcode" placeholder="e.g. 101" />
+    <button onclick="addByBarcode()">Add by Barcode</button>
+
+    <!-- Search -->
+    <br /><br />
+    <label for="search">Search Item:</label>
+    <input type="text" id="search" placeholder="e.g. sugar" />
+    <button onclick="searchItem()">Search</button>
+
+    <!-- Search Result -->
+    <p id="searchResult"></p>
+
+    <!-- Cart Table -->
+    <table id="cartTable">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Price (UGX)</th>
+          <th>Quantity</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <button onclick="generateReceipt()">Generate Receipt</button>
+
+    <div id="receipt"></div>
+
+    <script>
+      // Sample product database
+      const products = [
+        { barcode: "101", name: "Rice", price: 4000 },
+        { barcode: "102", name: "Soap", price: 2000 },
+        { barcode: "103", name: "Sugar", price: 3500 },
+        { barcode: "104", name: "Bread", price: 3000 },
+        { barcode: "105", name: "Salt", price: 1000 },
+      ];
+
+      const cart = {};
+
+      function addByBarcode() {
+        const code = document.getElementById("barcode").value.trim();
+        const product = products.find((p) => p.barcode === code);
+        if (product) {
+          addToCart(product);
+          document.getElementById("barcode").value = "";
+        } else {
+          alert("Item not found!");
+        }
+      }
+
+      function searchItem() {
+        const query = document
+          .getElementById("search")
+          .value.trim()
+          .toLowerCase();
+        const found = products.find(
+          (p) =>
+            p.name.toLowerCase().includes(query) || p.barcode.includes(query)
+        );
+        const result = document.getElementById("searchResult");
+        if (found) {
+          result.innerHTML = `Found: ${found.name} (UGX ${found.price}) — <button onclick="addToCartFromSearch('${found.barcode}')">Add</button>`;
+        } else {
+          result.textContent = "No item found.";
+        }
+      }
+
+      function addToCartFromSearch(barcode) {
+        const product = products.find((p) => p.barcode === barcode);
+        if (product) {
+          addToCart(product);
+          document.getElementById("search").value = "";
+          document.getElementById("searchResult").textContent = "";
+        }
+      }
+
+      function addToCart(product) {
+        if (cart[product.barcode]) {
+          cart[product.barcode].quantity++;
+        } else {
+          cart[product.barcode] = {
+            name: product.name,
+            price: product.price,
+            quantity: 1,
+          };
+        }
+        updateCartTable();
+      }
+
+      function updateCartTable() {
+        const tbody = document
+          .getElementById("cartTable")
+          .querySelector("tbody");
+        tbody.innerHTML = "";
+        for (let barcode in cart) {
+          const item = cart[barcode];
+          const subtotal = item.price * item.quantity;
+          const row = `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.price.toLocaleString()}</td>
+          <td>${item.quantity}</td>
+          <td>${subtotal.toLocaleString()}</td>
+        </tr>`;
+          tbody.innerHTML += row;
+        }
+      }
+
+      function generateReceipt() {
+        let receipt = "--- SUPERMARKET RECEIPT ---\n";
+        let total = 0;
+        for (let barcode in cart) {
+          const item = cart[barcode];
+          const subtotal = item.price * item.quantity;
+          total += subtotal;
+          receipt += `${item.name.padEnd(10)} x ${
+            item.quantity
+          } = UGX ${subtotal.toLocaleString()}\n`;
+        }
+        receipt += "\nTOTAL: UGX " + total.toLocaleString();
+        receipt += "\nThank you for shopping with us!";
+        document.getElementById("receipt").textContent = receipt;
+      }
+    </script>
+  </body>
+</html>

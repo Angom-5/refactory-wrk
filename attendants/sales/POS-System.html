@@ -1,0 +1,82 @@
+ <!DOCTYPE html>
+<html>
+<head>
+  <title>Simple POS System</title>
+</head>
+<body>
+  <h1>Simple POS System (Supermarket)</h1>
+  <button onclick="scanItem()">Scan Item</button>
+  <button onclick="viewCart()">View Cart</button>
+  <button onclick="checkout()">Checkout</button>
+
+  <script>
+    // Sample product database: barcode => { name, price }
+    const products = {
+      "1111": { name: "Milk", price: 1.80 },
+      "2222": { name: "Bread", price: 2.50 },
+      "3333": { name: "Eggs", price: 3.00 },
+      "4444": { name: "Apple", price: 0.80 },
+      "5555": { name: "Sugar", price: 2.20 }
+    };
+
+    // Cart array
+    const cart = [];
+
+    // Function to scan item
+    function scanItem() {
+      const code = prompt("Enter barcode to scan:");
+      if (products[code]) {
+        cart.push(products[code]);
+        alert(`${products[code].name} - $${products[code].price.toFixed(2)} added to cart.`);
+      } else {
+        alert("Product not found.");
+      }
+    }
+
+    // Function to view cart
+    function viewCart() {
+      if (cart.length === 0) {
+        alert("Cart is empty.");
+        return;
+      }
+
+      let message = "Cart:\n";
+      let total = 0;
+      cart.forEach((item, index) => {
+        message += `${index + 1}. ${item.name} - $${item.price.toFixed(2)}\n`;
+        total += item.price;
+      });
+
+      message += `\nTotal: $${total.toFixed(2)}`;
+      alert(message);
+    }
+
+    // Function to checkout
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Cart is empty.");
+        return;
+      }
+
+      let total = cart.reduce((sum, item) => sum + item.price, 0);
+      let paid = parseFloat(prompt(`Total is $${total.toFixed(2)}. Enter amount paid:`));
+
+      if (isNaN(paid) || paid < total) {
+        alert("Insufficient payment.");
+        return;
+      }
+
+      let change = paid - total;
+
+      let receipt = "--- Receipt ---\n";
+      cart.forEach((item) => {
+        receipt += `${item.name} - $${item.price.toFixed(2)}\n`;
+      });
+      receipt += `Total: $${total.toFixed(2)}\nPaid: $${paid.toFixed(2)}\nChange: $${change.toFixed(2)}\n\nThank you!`;
+
+      alert(receipt);
+      cart.length = 0; // Clear cart
+    }
+  </script>
+</body>
+</html>
